@@ -11,7 +11,12 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const out='./', pkg='./_site/';
 const mark=get('images/brand/mark.svg').trim();
 const iconPath='images/brand/mark.svg';
-const revision=require('node:crypto').createHash('sha256').update(mark).digest('hex').slice(0,10);
+// Square PNG export of mark.svg. Keep the public URL stable for crawlers.
+const favicon=fs.readFileSync('images/brand/favicon.png');
+const iconSize=favicon.readUInt32BE(16);
+if(iconSize!==favicon.readUInt32BE(20)||iconSize<48||iconSize>256){
+ throw Error('Use a square PNG between 48 and 256 pixels for the favicon');
+}
 const media=new Set();
 function publish(path,alias=path){
  if(!fs.statSync(path).isFile())throw Error('Expected file: '+path);
@@ -28,6 +33,17 @@ const cv=resource('pdf',site.cv);
 const portrait=resource('images/profile',site.portrait);
 publish(iconPath);
 publish(iconPath,'favicon.svg');
+fs.writeFileSync(pkg+'favicon.png',favicon);
+// A single PNG-backed ICO for clients that request /favicon.ico directly.
+const ico=Buffer.alloc(22);
+ico.writeUInt16LE(1,2); // icon
+ico.writeUInt16LE(1,4); // one image
+ico[6]=ico[7]=iconSize%256;
+ico.writeUInt16LE(1,10);
+ico.writeUInt16LE(32,12);
+ico.writeUInt32LE(favicon.length,14);
+ico.writeUInt32LE(ico.length,18);
+fs.writeFileSync(pkg+'favicon.ico',Buffer.concat([ico,favicon]));
 publish(cv,site.cv);
 for(const p of data.papers)p.figure=resource('images/publications',p.image+'.png');
 for(const post of posts){
@@ -228,7 +244,7 @@ function searchFiles(){
 function build(mode){
  const single=mode==='single';
  const blog=single||mode==='blog'?makeBlog(single):'';
- const tabIcon=single?'data:image/svg+xml,'+encodeURIComponent(mark):iconPath+'?v='+revision;
+ const tabIcon=single?'data:image/png;base64,'+favicon.toString('base64'):'favicon.png';
  let shell=get('src/templates/page.html')
    .replace('@@PROFILE@@',()=>get('content/profile.html').trim())
    .replaceAll('@@NAME@@',()=>esc(site.name))
@@ -237,7 +253,9 @@ function build(mode){
    .replace('@@CVFILE@@',site.cv)
    .replace('@@DATE@@',site.updated.replace('.','-'))
    .replace('@@MONTH@@',monthYear(site.updated))
-   .replace('@@ICON@@',()=>tabIcon)
+   .replace('<link rel="icon" type="image/svg+xml" href="@@ICON@@">',()=>
+     '<link rel="icon" type="image/png" sizes="'+iconSize+'x'+iconSize+'" href="'+tabIcon+'">'+
+     (single?'':'\n<link rel="apple-touch-icon" href="favicon.png">'))
    .replace('@@MARK@@',()=>mark.replace('color="#002fa7"','aria-hidden="true"'))
    .replace('<div class="site">',single?'<div class="site bundled">':'<div class="site">').replaceAll('@@DOWN@@',icon);
  const secondary=mode==='awards'||mode==='blog';
