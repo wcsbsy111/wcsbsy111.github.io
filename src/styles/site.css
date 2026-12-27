@@ -279,6 +279,29 @@ nav .cv-link svg{width:.91em}
 }
 @media(max-width:365px){.map-modes{gap:.62rem}.map-modes button{font-size:.76rem}}
 
+/* The layer switch uses the same ink and underline as the region controls. */
+.map-tools{display:flex;align-items:baseline;gap:1.25rem;flex-wrap:wrap}
+.map-tools .map-modes{gap:.95rem}
+.map-tools .map-modes button{font-size:.85rem}
+#map-status,#map-info{margin-top:.45rem}
+#map-info summary{cursor:pointer;width:fit-content}
+#map-info p{max-width:41rem;line-height:1.6;margin-top:.45rem;font-size:.84rem}
+.geography[data-layer=visitors] .pin::before{transition:width .32s,height .32s,transform .18s}
+.geography[data-layer=visitors] .pin-tip{max-width:95%;white-space:normal;text-align:center;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+ .pin.arrived::after{content:"";position:absolute;pointer-events:none;width:var(--dot);height:var(--dot);border:1px solid var(--mark);border-radius:50%;animation:map-ping 1.35s ease-out both}
+ @keyframes map-ping{from{transform:scale(1);opacity:.8}to{transform:scale(3.4);opacity:0}}
+}
+@media(max-width:760px){
+ .map-tools{width:100%;justify-content:space-between;gap:.3rem .75rem}
+ .geography figcaption{gap:.3rem}
+ .map-tools .map-modes button{font-size:.8rem}
+}
+@media(max-width:480px){
+ #places .heading{align-items:flex-start;flex-direction:column;gap:.28rem}
+ #places .geography{margin-top:.72rem}
+}
+
 /* Long-form fabrication notes */
 .post .opening + .prose{margin-top:2rem}
 .prose h2{font-size:clamp(1.56rem,3.4vw,1.94rem);margin:2.1em 0 .7em;line-height:1.19;text-wrap:balance}
