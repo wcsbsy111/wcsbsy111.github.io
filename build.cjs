@@ -1,18 +1,47 @@
 const fs=require('node:fs');
 process.chdir(__dirname);
-const {review,gyroid}=require('./cover.cjs');
+const {review,gyroid}=require('./src/cover.cjs');
 const get=f=>fs.readFileSync(f,'utf8');
-const data=JSON.parse(get('data.json'));
-const places=JSON.parse(get('places.json')).sort((a,b)=>a[2].localeCompare(b[2])||a[0].localeCompare(b[0]));
-const posts=JSON.parse(get('posts.json'));
+const readContent=file=>JSON.parse(get('content/'+file+'.json'));
+const site=readContent('site');
+const data={papers:readContent('publications'),updates:readContent('news'),...readContent('awards')};
+const places=readContent('places').sort((a,b)=>a[2].localeCompare(b[2])||a[0].localeCompare(b[0]));
+const posts=readContent('posts');
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const out='./', pkg='./_site/', cv='Yufeng_CV.pdf';
-fs.mkdirSync(pkg+'assets',{recursive:true});
-fs.mkdirSync(pkg+'imag',{recursive:true});
-for(const name of fs.readdirSync('imag')){
- if(/^[a-z0-9_-]+\.(png|jpe?g|webp)$/i.test(name))fs.copyFileSync('imag/'+name,pkg+'imag/'+name);
+const out='./', pkg='./_site/';
+const mark=get('images/brand/mark.svg').trim();
+const iconPath='images/brand/mark.svg';
+const revision=require('node:crypto').createHash('sha256').update(mark).digest('hex').slice(0,10);
+const media=new Set();
+function publish(path,alias=path){
+ if(!fs.statSync(path).isFile())throw Error('Expected file: '+path);
+ fs.mkdirSync(require('node:path').dirname(pkg+alias),{recursive:true});
+ fs.copyFileSync(path,pkg+alias);
 }
-for(const name of [cv,'favicon.svg'])fs.copyFileSync(name,pkg+name);
+function resource(folder,name){
+ if(!/^[a-z0-9][a-z0-9_.-]*$/i.test(name))throw Error('Invalid filename: '+name);
+ const path=folder+'/'+name;
+ if(!media.has(path)){publish(path);media.add(path)}
+ return path;
+}
+const cv=resource('pdf',site.cv);
+const portrait=resource('images/profile',site.portrait);
+publish(iconPath);
+publish(iconPath,'favicon.svg');
+publish(cv,site.cv);
+for(const p of data.papers)p.figure=resource('images/publications',p.image+'.png');
+for(const post of posts){
+ if(!/^[a-z0-9-]+$/.test(post.slug))throw Error('Invalid slug');
+ for(const block of post.text)for(const name of block.images||[])resource('images/blog/'+post.slug,name);
+}
+// Preserve old public URLs without duplicating files in version control.
+const legacy=new Set();
+for(const path of media){
+ if(!path.startsWith('images/'))continue;
+ const filename=path.split('/').pop();
+ if(!legacy.has(filename))publish(path,'imag/'+filename);
+ legacy.add(filename);
+}
 for(const key of ['slug','id']){
  const entries=key==='slug'?posts:data.papers;
  const seen=new Set();
@@ -21,13 +50,11 @@ for(const key of ['slug','id']){
   seen.add(row[key]);
  }
 }
-for(const paper of data.papers){
- if(!fs.existsSync('imag/'+paper.image+'.png')) throw Error('Missing paper image '+paper.image);
+function image(path,single){
+ if(!single)return path;
+ const type=path.toLowerCase().split('.').pop().replace(/^jpg$/,'jpeg');
+ return 'data:image/'+type+';base64,'+fs.readFileSync(path).toString('base64');
 }
-for(const post of posts)for(const block of post.text){
- for(const name of block.images||[])if(!fs.existsSync('imag/'+name))throw Error('Missing illustration '+name);
-}
-const image=(f,single)=>single?'data:image/png;base64,'+fs.readFileSync(pkg+'imag/'+f+'.png').toString('base64'):'imag/'+f+'.png';
 const envelope='<svg class="envelope" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x=".8" y=".8" width="14.4" height="10.4" rx="1.25"/><path d="m1.35 1.8 6.65 5 6.65-5"/></svg>';
 function authorLine(p){
  const corresponding=new Set(p.corresponding||[]);
@@ -35,7 +62,7 @@ function authorLine(p){
    const equal=raw.endsWith('*');
    const name=equal?raw.slice(0,-1):raw;
    const text=esc(name);
-   const full=name==='Yufeng Wang'?'<strong>'+text+'</strong>':text;
+   const full=name===site.name?'<strong>'+text+'</strong>':text;
    const star=equal?'<sup class="equal" aria-label="Equal contribution" title="Equal contribution">*</sup>':'';
    const mail=corresponding.delete(name)?'<sup class="corresponding" role="img" aria-label="Corresponding author" title="Corresponding author">'+envelope+'</sup>':'';
    return '<span class="author">'+full+star+mail+'</span>';
@@ -55,7 +82,7 @@ function paper(p,index,single){
  <p class="names">${author}</p>
  <div class="links">${links}</div>
  </div>
- <figure class="cover${art?'':' plain'}">${art?'<button class="line-art" type="button" aria-label="'+action+'">'+art+'</button>':''}<img src="${image(p.image,single)}" alt="${p.caption}" loading="lazy"></figure>
+ <figure class="cover${art?'':' plain'}">${art?'<button class="line-art" type="button" aria-label="'+action+'">'+art+'</button>':''}<img src="${image(p.figure,single)}" alt="${p.caption}" loading="lazy"></figure>
  </article>`
 }
 const list=a=>'<ul>'+a.map(x=>'<li><span class="year">'+x[0]+'</span><p>'+x[1]+'</p></li>').join('')+'</ul>';
@@ -87,11 +114,11 @@ const awards=`<main id="awards" class="page jump-target" tabindex="-1">
   ${timeline(data.awards)}
  </section>
 </main>`;
-const coords=JSON.parse(get('detail.geojson')).features.flatMap(f=>f.geometry.type==='Polygon'?f.geometry.coordinates:f.geometry.coordinates.flat());
+const coords=JSON.parse(get('src/map/land.geojson')).features.flatMap(f=>f.geometry.type==='Polygon'?f.geometry.coordinates:f.geometry.coordinates.flat());
 const fix=n=>+n.toFixed(2);
 const world=coords.filter(r=>r.some(p=>p[1]>-62)).map(r=>'M'+r.slice(0,-1).map(([x,y])=>fix((x+180)*3)+' '+fix((87-y)*3)).join('L')+'Z').join('');
 const countries=[...new Set(places.map(x=>x[2]))];
-const map=get('map.html').replace('@@PLACES@@',()=>JSON.stringify(places).replaceAll('<','\\u003c')).replace('@@WORLD@@',()=>world);
+const map=get('src/templates/map.html').replace('@@PLACES@@',()=>JSON.stringify(places).replaceAll('<','\\u003c')).replace('@@WORLD@@',()=>world);
 const icon='<svg viewBox="0 0 20 20" fill="none" aria-hidden="true" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M10 2v11m-4.5-4.5L10 13l4.5-4.5M3.5 14v3h13v-3"/></svg>';
 // A single folded strip drawn from back to front. Cover the far walls
 // before drawing each closer run so the layer lines remain legible.
@@ -131,8 +158,8 @@ function renderNote(post, single){
    if(b.sub)return '<h3>'+esc(b.sub)+'</h3>';
    const files=b.images.map((name,i)=>{
      if(!/^[a-z0-9-]+\.(png|jpeg)$/.test(name))throw Error('Invalid figure name');
-     const path='imag/'+name;
-     const src=single?'data:image/'+name.split('.').pop()+';base64,'+fs.readFileSync(pkg+path).toString('base64'):path;
+     const path='images/blog/'+post.slug+'/'+name;
+     const src=image(path,single);
      const alt=esc(b.altText[i]), [w,h]=b.dimensions[i];
      return `<button type="button" class="enlarge" aria-haspopup="dialog" aria-label="Enlarge ${alt}"${b.options&&i?' hidden':''}><img src="${src}" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${alt}"></button>`;
    }).join('');
@@ -167,19 +194,28 @@ const makeBlog=single=>`<main id="blog" class="page">
 function build(mode){
  const single=mode==='single';
  const blog=single||mode==='blog'?makeBlog(single):'';
- let shell=get('index.html').replace('<div class="site">',single?'<div class="site bundled">':'<div class="site">').replaceAll('@@DOWN@@',icon);
+ const tabIcon=single?'data:image/svg+xml,'+encodeURIComponent(mark):iconPath+'?v='+revision;
+ let shell=get('src/templates/page.html')
+   .replace('@@PROFILE@@',()=>get('content/profile.html').trim())
+   .replaceAll('@@NAME@@',()=>esc(site.name))
+   .replace('@@DESCRIPTION@@',()=>esc(site.description))
+   .replace('@@ALT@@',()=>esc(site.portraitAlt))
+   .replace('@@CVFILE@@',site.cv)
+   .replace('@@DATE@@',site.updated.replace('.','-'))
+   .replace('@@MONTH@@',monthYear(site.updated))
+   .replace('@@ICON@@',()=>tabIcon)
+   .replace('@@MARK@@',()=>mark.replace('color="#002fa7"','aria-hidden="true"'))
+   .replace('<div class="site">',single?'<div class="site bundled">':'<div class="site">').replaceAll('@@DOWN@@',icon);
  const secondary=mode==='awards'||mode==='blog';
  if(secondary){
-   const name=mode==='awards'?'Awards &amp; Activities':'Blog';
-   const desc=mode==='awards'?'Honors, awards, and academic service by Yufeng Wang.':'Short notes by Yufeng Wang on making things and everyday objects.';
+   const desc=mode==='awards'?'Honors, awards, and academic service.':'Notes on making things and everyday objects.';
    shell=shell.replace(/<main id="home"[\s\S]*?<\/main>/,'')
      .replace(/href="#(about|publications|news)"/g,'href="index.html#$1"')
-     .replace(/<title>[^<]+<\/title>/,'<title>'+name+' — Yufeng Wang</title>')
      .replace(/<meta name="description"[^>]+>/,'<meta name="description" content="'+desc+'">')
      .replace('class="skip" href="index.html#about"','class="skip" href="#'+mode+'"')
      .replace('class="top" href="index.html#about"','class="top" href="#'+mode+'"');
  }else{
-   shell=shell.replace('@@NEWS@@',()=>feed(news)).replace('@@MAP@@',()=>map).replace('@@PORTRAIT@@',()=>image('Yufeng',single)).replace('@@PAPERS@@',()=>data.papers.map((p,i)=>paper(p,i,single)).join('\n'));
+   shell=shell.replace('@@NEWS@@',()=>feed(news)).replace('@@MAP@@',()=>map).replace('@@PORTRAIT@@',()=>image(portrait,single)).replace('@@PAPERS@@',()=>data.papers.map((p,i)=>paper(p,i,single)).join('\n'));
  }
  for(const [id,content] of Object.entries({blog,awards})){
    const placeholder='@@'+id.toUpperCase()+'@@';
@@ -188,14 +224,14 @@ function build(mode){
  }
  shell=externalLinks(shell);
  if(single){
-   shell=shell.replace('@@CV@@','').replace('href="#cv"',()=>'href="data:application/pdf;base64,'+fs.readFileSync(pkg+cv).toString('base64')+'"').replace('/*STYLES*/',()=>get('site.css')).replace('/*SCRIPT*/',()=>get('site.js')+'\n'+get('atlas.js')+'\n'+get('interaction.js'));
+   shell=shell.replace('@@CV@@','').replace('href="#cv"',()=>'href="data:application/pdf;base64,'+fs.readFileSync(pkg+cv).toString('base64')+'"').replace('/*STYLES*/',()=>get('src/styles/site.css')).replace('/*SCRIPT*/',()=>get('src/scripts/site.js')+'\n'+get('src/scripts/atlas.js')+'\n'+get('src/scripts/interaction.js'));
  }else{
    shell=shell.replace('@@CV@@','').replaceAll('href="#cv"','href="'+cv+'"').replace('<style>/*STYLES*/</style>','<link rel="stylesheet" href="assets/site.css">').replace('<script>/*SCRIPT*/</script>',(secondary?'':'<script src="assets/atlas.js"></script><script src="assets/interaction.js"></script>')+'<script src="assets/site.js"></script>');
  }
  if(shell.includes('@@')||shell.includes('data-paper')||/<dialog/.test(shell.split('<main id="blog"')[0].split('<script>/*SCRIPT*/')[0]))throw Error('check template');
- fs.writeFileSync(single?out+'Yufeng-Wang.html':pkg+mode+'.html',shell);
+ fs.writeFileSync(single?out+(site.name.replace(/[^a-z0-9]+/gi,'-')||'home')+'-offline.html':pkg+mode+'.html',shell);
 }
-for(const f of ['site.css','site.js','atlas.js','interaction.js'])fs.copyFileSync(f,pkg+'assets/'+f);
+for(const f of ['site.css','site.js','atlas.js','interaction.js'])publish('src/'+(f.endsWith('.css')?'styles/':'scripts/')+f,'assets/'+f);
 ['index','blog','awards'].forEach(build);
 if(process.argv.includes('--offline'))build('single');
 console.log({cities:places.length,countries,posts:posts.length,awards:data.awards.length,worldBytes:world.length});

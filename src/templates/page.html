@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@@NAME@@</title>
+<meta name="description" content="@@DESCRIPTION@@">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="@@ICON@@">
+<script>try {let v=localStorage.getItem('yufeng.theme');if(['light','dark'].includes(v))document.documentElement.dataset.theme=v}catch(e){}</script>
+<style>/*STYLES*/</style>
+</head>
+<body>
+<a class="skip" href="#about">Skip to introduction</a>
+<div class="site">
+<header>
+  <a class="brand" href="#about" aria-label="@@NAME@@, home">
+    @@MARK@@
+  </a>
+  <input type="checkbox" id="menu" aria-label="Menu" aria-controls="navigation" autocomplete="off">
+  <nav id="navigation" aria-label="Main">
+    <a href="#about">About</a><a href="#publications">Publications</a><a href="#news">News</a><a data-view="awards" href="#awards">Awards &amp; Activities</a><a data-view="blog" href="#blog">Blog</a>
+    <a class="cv-link" href="#cv" download="@@CVFILE@@" aria-label="Download CV (PDF)">CV @@DOWN@@</a>
+  </nav>
+  <button id="theme" type="button" aria-label="Switch theme" title="Switch theme">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg>
+  </button>
+</header>
+<main id="home" class="page">
+@@PROFILE@@
+<section id="publications" aria-labelledby="pubtitle">
+  <div class="heading"><h2 id="pubtitle">Publications</h2>
+  <button id="figures" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.3" aria-hidden="true"><rect x="1.8" y="3" width="16.4" height="14" rx="2"/><circle cx="7" cy="8" r="1.6"/><path d="M2 15l5-4 3 2 4-5 4 5"/></svg><span>Show paper figures</span></button></div>
+  <div class="papers">@@PAPERS@@</div>
+</section>
+<section id="news" aria-labelledby="newshead"><h2 id="newshead">News</h2>@@NEWS@@</section>
+@@MAP@@
+</main>
+@@AWARDS@@
+@@BLOG@@
+<footer><div class="signature"><span>© @@NAME@@</span><span class="updated">Last updated <time datetime="@@DATE@@">@@MONTH@@</time></span></div><a class="top" href="#about">Back to top ↑</a></footer>
+</div>
+@@CV@@
+<script>/*SCRIPT*/</script>
+</body>
+</html>

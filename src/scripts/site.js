@@ -29,7 +29,7 @@
     }catch(e){/* Native PDF link remains available. */}
   }
   const home=$('#home'), blog=$('#blog'), awards=$('#awards');
-  const pages=[home,blog,awards].filter(Boolean), originalTitle=document.title;
+  const pages=[home,blog,awards].filter(Boolean);
   const secondaryLinks={blog:nav.querySelector('[data-view="blog"]'),awards:nav.querySelector('[data-view="awards"]')};
   const links=Array.from(nav.querySelectorAll('a[href^="#"]:not([data-view],.cv-link)')).filter(a=>document.getElementById(a.hash.slice(1)));
   let visible,current;
@@ -59,14 +59,11 @@
       posts.forEach(el=>el.hidden=el!==post);
       $('#blog-index').hidden=Boolean(post);
       target=post||$('#blog-index');
-      document.title=(post?post.querySelector('h1').textContent:'Blog')+' — Yufeng Wang';
     }else if(visible===awards){
       target=awards;
-      document.title='Awards & Activities — Yufeng Wang';
     }else{
       const requested=document.getElementById(hash);
       target=requested&&home.contains(requested)?requested:$('#about');
-      document.title=originalTitle;
     }
     const start=visible===home?'#about':visible===awards?'#awards':'#blog';
     $('.skip').href=start;

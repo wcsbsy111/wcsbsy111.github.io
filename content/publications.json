@@ -1,0 +1,39 @@
+[
+  {
+    "id": "hri",
+    "name": "CHI 2026",
+    "title": "How Do We Research Human-Robot Interaction in the Age of Large Language Models? A Systematic Review",
+    "authors": "Yufeng Wang*, Yuan Xu*, Anastasia Nikolova, Yuxuan Wang, Jianyu Wang, Chongyang Wang, Xin Tong",
+    "corresponding": [
+      "Chongyang Wang",
+      "Xin Tong"
+    ],
+    "caption": "Review of human–robot interaction with large language models",
+    "links": {
+      "PDF": "https://dl.acm.org/doi/epdf/10.1145/3772318.3790920",
+      "Preprint": "https://arxiv.org/abs/2602.15063",
+      "GitHub": "https://github.com/llms-hri/llms-hri.github.io",
+      "Database": "https://llms-hri.github.io/"
+    },
+    "image": "LLM-HRI",
+    "doi": "10.1145/3772318.3790920"
+  },
+  {
+    "id": "foam",
+    "name": "UIST 2025",
+    "title": "GyFoam: Fabricating Lattice Foam with Customizable Stiffness through Uniform Expansion",
+    "authors": "Guanyun Wang, Haotian Chen, Yufeng Wang, Songyun Li, Yue Tao, Fanke Qi, Lizhuo Cao, Xiao Jin, Ye Tao, Jiaji Li",
+    "corresponding": [
+      "Ye Tao",
+      "Jiaji Li"
+    ],
+    "caption": "GyFoam simulations and deformations across three geometries",
+    "links": {
+      "PDF": "https://dl.acm.org/doi/epdf/10.1145/3746059.3747785",
+      "Project": "https://gyfoam.github.io/",
+      "GitHub": "https://github.com/GyFoam/GyFoam.github.io"
+    },
+    "image": "GyFoam",
+    "doi": "10.1145/3746059.3747785"
+  }
+]
