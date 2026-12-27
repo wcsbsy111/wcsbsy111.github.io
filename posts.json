@@ -1,0 +1,256 @@
+[
+  {
+    "slug": "tearaway",
+    "category": "Making",
+    "title": "TearAway",
+    "lead": "Could I pull the supports out of a hollow 3D print the way I open an envelope, with a single tear strip?",
+    "art": "tearaway",
+    "text": [
+      "The first time I tried, I was left holding a broken strip of plastic. I’d printed a small hollow box with a slot in one wall. A thin ribbon ran back and forth inside the box, with one end sticking out through the slot. I could reach the tab easily. Getting the rest of the ribbon out was the hard part.",
+      {
+        "fig": "first",
+        "caption": "My first test piece. The sharp folds in the strip trace its path inside the box.",
+        "alt": "A small white box beside a long, angular strip of plastic on a wooden table.",
+        "images": [
+          "first-13.jpeg"
+        ],
+        "altText": [
+          "A small white box beside a long, angular strip of plastic on a wooden table."
+        ],
+        "dimensions": [
+          [
+            768,
+            1024
+          ]
+        ],
+        "rotate": true
+      },
+      "In fused deposition modeling (FDM), a printer builds a part layer by layer. It can put temporary supports almost anywhere inside an open cavity. Once it prints the roof, I have to reach those same supports through whatever opening is left.",
+      {
+        "h": "What an envelope taught me"
+      },
+      "I wanted to see how far I could get with one nozzle and one material. I borrowed two details from a cardboard mailer. The tab gives my fingers somewhere to start, and the perforations guide the tear along a line. Could I use the geometry of a printed support to control the order in which it came loose?",
+      {
+        "fig": "concept",
+        "caption": "In my first sketch, an upright ribbon folds across the cavity. The lower right drawing shows how I hoped it would feed through the slot.",
+        "alt": "Cross sections and top views compare separate supports with a folded strip leading through one narrow opening.",
+        "images": [
+          "concept-12.png"
+        ],
+        "altText": [
+          "Cross sections and top views compare separate supports with a folded strip leading through one narrow opening."
+        ],
+        "dimensions": [
+          [
+            1344,
+            1102
+          ]
+        ]
+      },
+      "I sketched a thin, upright wall, 0.4–0.6 mm thick, with small teeth along its lower edge. The teeth limited the contact area with the floor, while a small gap separated the upper edge from the roof. I wanted the ribbon to bend as I pulled, so that only a few contacts would have to release at a time.",
+      "The broken strip made me think more carefully about two stages of removal. First the ribbon has to peel away from the part. Then the loose length has to travel around the remaining folds and pass through the slot. A strip that releases easily can still jam on its way out.",
+      {
+        "h": "What changed when I rounded the turns?"
+      },
+      "I suspected that the sharp folds were making the strip difficult to pull. I tried rounded turns, then widened the ends of the turns into little keyhole shapes. I also tried a spiral, which let me work from the outside of the cavity toward the center without folding the ribbon back on itself.",
+      {
+        "fig": "routes",
+        "caption": "Five layouts viewed from above. The orange line is the support. Each tab exits through the opening on the right.",
+        "alt": "Five paths in the same rectangular footprint, with rounded turns, bulb-shaped turns, a spiral, wider spacing, or fewer contact points.",
+        "images": [
+          "routes-14.png"
+        ],
+        "altText": [
+          "Five paths in the same rectangular footprint, with rounded turns, bulb-shaped turns, a spiral, wider spacing, or fewer contact points."
+        ],
+        "dimensions": [
+          [
+            1950,
+            1118
+          ]
+        ]
+      },
+      "The pair I find most instructive is A and T. Their paths look identical from above. In T, I made the points of contact with the floor smaller and spaced them farther apart. The difference only becomes apparent if you look at the bottom edge of the ribbon.",
+      {
+        "fig": "samples",
+        "caption": "The five test pieces and their strips after extraction. The letters match the layouts above.",
+        "alt": "Five printed boxes on a wooden surface, each next to its extracted support strip.",
+        "images": [
+          "samples-15.jpeg",
+          "samples-16.jpeg",
+          "samples-17.jpeg",
+          "samples-18.jpeg",
+          "samples-19.jpeg"
+        ],
+        "altText": [
+          "Sample A, rounded turns. A printed box and its removed support strip.",
+          "Sample K, keyhole turns. A printed box and its removed support strip.",
+          "Sample P, spiral. A printed box and its removed support strip.",
+          "Sample W, wider spacing. A printed box and its removed support strip.",
+          "Sample T, fewer contacts. A printed box and its removed support strip."
+        ],
+        "options": [
+          [
+            "A",
+            "Rounded turns",
+            "The original right angles give way to rounded bends."
+          ],
+          [
+            "K",
+            "Keyhole turns",
+            "Each bend widens into a small loop."
+          ],
+          [
+            "P",
+            "Spiral",
+            "Even outside the box, the ribbon curls back toward its center."
+          ],
+          [
+            "W",
+            "Wider spacing",
+            "The straight runs sit 5 mm apart, leaving room for broader turns."
+          ],
+          [
+            "T",
+            "Fewer contacts",
+            "The path matches A. Only the size and spacing of the floor contacts change."
+          ]
+        ],
+        "dimensions": [
+          [
+            360,
+            480
+          ],
+          [
+            360,
+            480
+          ],
+          [
+            360,
+            480
+          ],
+          [
+            360,
+            480
+          ],
+          [
+            360,
+            480
+          ]
+        ]
+      },
+      "Across these trials I varied the spacing and orientation of the runs as well. I could remove all but the densest support by hand. That one broke during extraction. Since several features varied across the samples, I can’t attribute the difference to corner radius alone. I didn’t measure the pulling force, either.",
+      {
+        "h": "Following the shape of the part"
+      },
+      {
+        "sub": "Springs"
+      },
+      "A spring gave me a useful contrast. The gap between adjacent coils already traces a continuous path. I could wind a support along that gap and leave one end accessible. On a conical spring the radius changes with each turn. On a variable-pitch spring it’s the distance between turns that changes.",
+      {
+        "fig": "spring",
+        "caption": "In the conical spring, the support follows the narrowing gap between coils. I’ve shown it in orange to make the path visible.",
+        "alt": "A conical spring modeled with the strip in orange, then without it, and a section through the coils.",
+        "images": [
+          "spring-2.png"
+        ],
+        "altText": [
+          "A conical spring modeled with the strip in orange, then without it, and a section through the coils."
+        ],
+        "dimensions": [
+          [
+            1393,
+            706
+          ]
+        ]
+      },
+      {
+        "fig": "springphoto",
+        "caption": "Three printed springs after support removal. From left to right, a conical spring, a variable-pitch spring and a spring with a square wire cross section.",
+        "alt": "Three white spring prototypes on a wooden surface.",
+        "images": [
+          "springphoto-3.jpeg",
+          "springphoto-5.jpeg",
+          "springphoto-7.jpeg"
+        ],
+        "altText": [
+          "Conical spring",
+          "Variable-pitch spring",
+          "Spring with a square wire cross section"
+        ],
+        "dimensions": [
+          [
+            768,
+            1024
+          ],
+          [
+            768,
+            1024
+          ],
+          [
+            768,
+            1024
+          ]
+        ]
+      },
+      {
+        "sub": "A ball in a cage"
+      },
+      "A ball printed inside a cage posed a different problem. The ball had to stay inside, while the plastic supporting it had to come out between the bars. I divided the support beneath the ball into two shorter strips, each with a tab on its own side of the cage.",
+      {
+        "fig": "cage",
+        "caption": "The section shows how the strips support the ball. From above, you can see how they leave through opposite sides of the cage.",
+        "alt": "Three views of the cage showing two folded supports beneath the ball and tabs on opposite sides.",
+        "images": [
+          "cage-10.png"
+        ],
+        "altText": [
+          "Three views of the cage showing two folded supports beneath the ball and tabs on opposite sides."
+        ],
+        "dimensions": [
+          [
+            1980,
+            715
+          ]
+        ]
+      },
+      {
+        "fig": "cagephoto",
+        "caption": "The ball stayed in the cage. These are the two pieces I wanted to get out.",
+        "alt": "A white printed ball inside a cage, beside two removed folded strips with pull tabs.",
+        "images": [
+          "cagephoto-11.jpeg"
+        ],
+        "altText": [
+          "A white printed ball inside a cage, beside two removed folded strips with pull tabs."
+        ],
+        "dimensions": [
+          [
+            1536,
+            2048
+          ]
+        ],
+        "rotate": true
+      },
+      {
+        "h": "A small tip for the next print"
+      },
+      "For a cavity that’s hard to reach, I’d start at the opening and draw the support backwards. Where can I grip the tab? As the first turn comes through the slot, where will the next one bend? If that’s hard to picture, I’d print just the opening and the tightest turn before committing to the whole part.",
+      "One comparison I’d still like to make is between a 0.20 mm and a 0.25 mm gap beneath the roof. I’d keep the ribbon path fixed, measure the force needed to start the peel, and inspect the underside of the roof. A larger gap might make the strip easier to remove at the expense of a rougher surface.",
+      "I used to look at a support in the slicer and ask whether it would hold up the next layer. Now I also trace the first few centimeters of the pull. Once I have the tab between my fingers, what has to move next?"
+    ]
+  },
+  {
+    "slug": "a-bend-in-a-straw",
+    "category": "Objects",
+    "title": "The bend in a drinking straw",
+    "lead": "Pull the ridged part of a straw open, bend it toward you, and let go. What makes it stay there?",
+    "text": [
+      "I’m interested in that last part, the moment after you let go. A smooth silicone tube wants to straighten out. A bendy straw will often wait for you, still pointing in the direction you left it.",
+      "Look closely at the bend. On the outside, the folds have opened up. On the inside, some of them are still tucked away. A small difference, repeated across a few rings, changes the direction of the whole straw.",
+      "I keep coming back to this when I think about soft robots. Could a fold in a much softer material hold two shapes on its own? If it could, the air pump might only have to run when I wanted the robot to move.",
+      "The experiment I’d like to try first is tiny. Make one fold in silicone. Push it through, take my finger away, and see where it wants to be."
+    ],
+    "art": "straw"
+  }
+]
