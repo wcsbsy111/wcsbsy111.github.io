@@ -26,7 +26,7 @@ Start with a fresh repository so you can choose exactly what to publish. Downloa
 | [Site settings](content/site.json) | Your name, search description, portrait filename and alt text, CV filename and update month |
 | [Profile](content/profile.html) | Your introduction, affiliations, email and social links. Keep the `@@…@@` placeholders. |
 | [Portrait](images/profile/) · [PDFs](pdf/) | Add the files named in the settings. Use a square PNG for the portrait. |
-| [Brand mark](images/brand/mark.svg) | One SVG supplies both the header and the browser tab icon. |
+| [Brand mark](images/brand/mark.svg) | Replace the header SVG and export the same artwork as [favicon.png](images/brand/favicon.png) on a 192 × 192 px square canvas. Keep its proportions. The build also creates the ICO file. |
 | [Publications](content/publications.json) · [News](content/news.json) | Replace the sample entries. List the newest items first. |
 | [Awards & service](content/awards.json) · [Posts](content/posts.json) · [Places](content/places.json) | Start with your own entries. An empty list is written as `[]`. |
 
