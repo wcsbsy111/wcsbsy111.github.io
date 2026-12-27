@@ -191,6 +191,40 @@ const makeBlog=single=>`<main id="blog" class="page">
   <p class="viewer-caption"></p>
  </dialog>
 </main>`;
+// Keep a template copy from publishing the original owner's verification or URLs.
+const pages=['index','blog','awards'];
+const repo=process.env.GITHUB_REPOSITORY;
+const search=site.search && (!repo || repo===site.search.repository) ? site.search : null;
+const pageUrl=mode=>new URL(mode==='index'?'':mode+'.html',search.url).href;
+
+function searchHead(mode,description){
+ const home=mode==='index', url=pageUrl(mode), photo=new URL(portrait,search.url).href;
+ const title=home?site.name:(mode==='blog'?'Blog':'Awards & Activities')+' — '+site.name;
+ const tags=['<link rel="canonical" href="'+esc(url)+'">'];
+ const og={type:home?'profile':'website',title,description,url,site_name:site.name,image:photo,'image:alt':site.portraitAlt};
+ for(const [key,value] of Object.entries(og)){
+   tags.push('<meta property="og:'+key+'" content="'+esc(value)+'">');
+ }
+ if(home){
+   if(search.googleVerification)tags.push('<meta name="google-site-verification" content="'+esc(search.googleVerification)+'">');
+   const person={'@type':'Person','@id':url+'#person',name:site.name,url,image:photo,
+     affiliation:search.affiliation,alumniOf:search.alumniOf,sameAs:search.sameAs,knowsAbout:search.topics};
+   const schema={'@context':'https://schema.org','@graph':[
+     {'@type':'WebSite','@id':url+'#website',url,name:site.name},
+     {'@type':'ProfilePage',url,name:site.name,description,isPartOf:{'@id':url+'#website'},mainEntity:person}
+   ]};
+   tags.push('<script type="application/ld+json">'+JSON.stringify(schema).replaceAll('<','\\u003c')+'</script>');
+ }
+ return tags.join('\n')+'\n';
+}
+
+function searchFiles(){
+ const entries=pages.map(mode=>'  <url><loc>'+esc(pageUrl(mode))+'</loc></url>');
+ fs.writeFileSync(pkg+'sitemap.xml',['<?xml version="1.0" encoding="UTF-8"?>',
+   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',...entries,'</urlset>',''].join('\n'));
+ fs.writeFileSync(pkg+'robots.txt','User-agent: *\nAllow: /\n\nSitemap: '+new URL('sitemap.xml',search.url).href+'\n');
+}
+
 function build(mode){
  const single=mode==='single';
  const blog=single||mode==='blog'?makeBlog(single):'';
@@ -207,11 +241,13 @@ function build(mode){
    .replace('@@MARK@@',()=>mark.replace('color="#002fa7"','aria-hidden="true"'))
    .replace('<div class="site">',single?'<div class="site bundled">':'<div class="site">').replaceAll('@@DOWN@@',icon);
  const secondary=mode==='awards'||mode==='blog';
+ const desc=mode==='awards'?'Honors, awards, and academic service of '+site.name+'.':
+   mode==='blog'?'Notes by '+site.name+' on 3D printing, prototyping, and everyday objects.':site.description;
+ if(!single && search)shell=shell.replace('</head>',()=>searchHead(mode,desc)+'</head>');
  if(secondary){
-   const desc=mode==='awards'?'Honors, awards, and academic service.':'Notes on making things and everyday objects.';
    shell=shell.replace(/<main id="home"[\s\S]*?<\/main>/,'')
      .replace(/href="#(about|publications|news)"/g,'href="index.html#$1"')
-     .replace(/<meta name="description"[^>]+>/,'<meta name="description" content="'+desc+'">')
+     .replace(/<meta name="description"[^>]+>/,'<meta name="description" content="'+esc(desc)+'">')
      .replace('class="skip" href="index.html#about"','class="skip" href="#'+mode+'"')
      .replace('class="top" href="index.html#about"','class="top" href="#'+mode+'"');
  }else{
@@ -232,6 +268,7 @@ function build(mode){
  fs.writeFileSync(single?out+(site.name.replace(/[^a-z0-9]+/gi,'-')||'home')+'-offline.html':pkg+mode+'.html',shell);
 }
 for(const f of ['site.css','site.js','atlas.js','interaction.js'])publish('src/'+(f.endsWith('.css')?'styles/':'scripts/')+f,'assets/'+f);
-['index','blog','awards'].forEach(build);
+pages.forEach(build);
+if(search)searchFiles();
 if(process.argv.includes('--offline'))build('single');
 console.log({cities:places.length,countries,posts:posts.length,awards:data.awards.length,worldBytes:world.length});
