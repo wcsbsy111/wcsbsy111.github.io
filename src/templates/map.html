@@ -1,9 +1,9 @@
 <section id="places" aria-labelledby="places-title">
  <div class="heading">
   <h2 id="places-title">Places I’ve been</h2>
-  <div class="map-modes" role="group" aria-label="Map view">
-   <button type="button" data-mode="world" aria-pressed="true">World</button>
-   <button type="button" data-mode="east" aria-pressed="false">East Asia</button>
+  <div class="map-modes" role="group" aria-label="Map layer" id="map-layers" hidden>
+   <button type="button" data-layer="travel" aria-pressed="true">My travels</button>
+   <button type="button" data-layer="visitors" aria-pressed="false">Visitors</button>
   </div>
  </div>
  <figure class="geography" data-region="world">
@@ -19,9 +19,20 @@
    <div class="pin-tip" aria-hidden="true" hidden></div>
   </div>
   <figcaption>
-   <p>I love traveling and hope to see even more of the world!</p>
-   <a class="map-label" href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/" rel="noopener noreferrer" target="_blank">Map data · Natural Earth</a>
+   <p id="map-caption">I love traveling and hope to see even more of the world!</p>
+   <div class="map-tools">
+    <div class="map-modes" role="group" aria-label="Map view">
+     <button type="button" data-mode="world" aria-pressed="true">World</button>
+     <button type="button" data-mode="east" aria-pressed="false">East Asia</button>
+    </div>
+    <a class="map-label" href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/" rel="noopener noreferrer" target="_blank">Map data · Natural Earth</a>
+   </div>
   </figcaption>
+  <p id="map-status" class="map-label" role="status" hidden></p>
+  <details id="map-info" class="map-label" hidden>
+   <summary>About this map</summary>
+   <p>Dots show approximate cities based on network location. Larger dots mean more visits. Cloudflare estimates the city from your IP address. My database stores only city totals, not IP addresses. This browser remembers the last counted visit for 30 minutes to avoid counting reloads.</p>
+  </details>
   <p class="place-note" aria-live="polite" hidden></p>
  </figure>
  <script type="application/json" id="map-data">@@PLACES@@</script>
