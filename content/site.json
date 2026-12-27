@@ -1,8 +1,36 @@
 {
   "name": "Yufeng Wang",
-  "description": "Yufeng Wang is a master’s student at the University of Tokyo studying human–robot interaction and digital fabrication. Research papers, projects and contact information.",
+  "description": "Yufeng Wang is a master’s student at the University of Tokyo studying soft inflatables, human–robot interaction, and personal fabrication.",
   "portrait": "Yufeng.png",
   "portraitAlt": "Yufeng Wang at a marina",
   "cv": "Yufeng_CV.pdf",
-  "updated": "2027.01"
+  "updated": "2027.01",
+  "search": {
+    "repository": "wcsbsy111/wcsbsy111.github.io",
+    "url": "https://wcsbsy111.github.io/",
+    "googleVerification": "LdTRfqyAP0S5Q2FrIRYLI1Hc8KTAKs4qwKmEvXXZXWc",
+    "affiliation": {
+      "@type": "CollegeOrUniversity",
+      "name": "The University of Tokyo",
+      "url": "https://www.u-tokyo.ac.jp/en/"
+    },
+    "alumniOf": {
+      "@type": "CollegeOrUniversity",
+      "name": "Zhejiang University",
+      "url": "https://www.zju.edu.cn/english/"
+    },
+    "sameAs": [
+      "https://scholar.google.com/citations?user=WEjJEDUAAAAJ",
+      "https://github.com/wcsbsy111",
+      "https://www.linkedin.com/in/yufeng-wang-0618yf/",
+      "https://orcid.org/0009-0002-4824-6168"
+    ],
+    "topics": [
+      "Soft inflatables",
+      "Human–computer interaction",
+      "Personal fabrication",
+      "Human–robot interaction",
+      "Soft robotics"
+    ]
+  }
 }
