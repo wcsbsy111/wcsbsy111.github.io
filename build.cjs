@@ -281,11 +281,19 @@ function build(mode){
    shell=shell.replace('@@CV@@','').replace('href="#cv"',()=>'href="data:application/pdf;base64,'+fs.readFileSync(pkg+cv).toString('base64')+'"').replace('/*STYLES*/',()=>get('src/styles/site.css')).replace('/*SCRIPT*/',()=>get('src/scripts/site.js')+'\n'+get('src/scripts/atlas.js')+'\n'+get('src/scripts/interaction.js'));
  }else{
    shell=shell.replace('@@CV@@','').replaceAll('href="#cv"','href="'+cv+'"').replace('<style>/*STYLES*/</style>','<link rel="stylesheet" href="assets/site.css">').replace('<script>/*SCRIPT*/</script>',(secondary?'':'<script src="assets/atlas.js"></script><script src="assets/interaction.js"></script>')+'<script src="assets/site.js"></script>');
+   for(const [file,url] of Object.entries(assetUrls))shell=shell.replaceAll('"assets/'+file+'"','"'+url+'"');
  }
  if(shell.includes('@@')||shell.includes('data-paper')||/<dialog/.test(shell.split('<main id="blog"')[0].split('<script>/*SCRIPT*/')[0]))throw Error('check template');
  fs.writeFileSync(single?out+(site.name.replace(/[^a-z0-9]+/gi,'-')||'home')+'-offline.html':pkg+mode+'.html',shell);
 }
-for(const f of ['site.css','site.js','atlas.js','interaction.js'])publish('src/'+(f.endsWith('.css')?'styles/':'scripts/')+f,'assets/'+f);
+// Change asset URLs only when their contents change, keeping returning browsers in sync.
+const assetUrls={};
+for(const f of ['site.css','site.js','atlas.js','interaction.js']){
+ const source='src/'+(f.endsWith('.css')?'styles/':'scripts/')+f;
+ const version=require('node:crypto').createHash('sha256').update(get(source)).digest('hex').slice(0,12);
+ publish(source,'assets/'+f);
+ assetUrls[f]='assets/'+f+'?v='+version;
+}
 pages.forEach(build);
 if(search)searchFiles();
 if(process.argv.includes('--offline'))build('single');
