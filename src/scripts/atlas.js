@@ -7,7 +7,7 @@ function initMap(){
   const reduce=matchMedia('(prefers-reduced-motion:reduce)');
   const clamp=(x,l,r)=>Math.max(l,Math.min(x,r));
   const distance=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
-  const places=JSON.parse($('#map-data').textContent).map(([name,local,country,lat,lon,memo],id)=>{
+  function makePin([name,local,country,lat,lon,memo],id){
     const button=document.createElement('button');
     button.type='button';
     button.className='pin';
@@ -15,10 +15,102 @@ function initMap(){
     button.onclick=()=>select(id,true);
     button.onfocus=()=>highlight(id);
     button.onblur=()=>highlight(active);
-    pins.append(button);
+
     return {id,name,local,country,lat,lon,memo,button};
-  });
+  }
+  const travel=JSON.parse($('#map-data').textContent).map(makePin);
+  let places=travel;
+  pins.replaceChildren(...places.map(p=>p.button));
   let region='world',active=-1,hover=-1,visible=[],width=0,height=0,view=null,anim=0;
+  // The endpoint is active only on this homepage, never on forks or local copies.
+  const endpoint=location.origin==='https://wcsbsy111.github.io'
+    ? 'https://yufeng-visitor-map.wcsbsy0618.workers.dev' : '';
+  const tabs=$('#map-layers'), caption=$('#map-caption'), status=$('#map-status');
+  const travelCaption=caption.textContent;
+  let layer='travel',visitors=[],previous='',loading=false,timer,watching=false;
+  const request=(path,method='GET')=>fetch(endpoint+path,{
+    method,credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8500)
+  });
+  async function record(){
+    if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl||navigator.webdriver)return;
+    const key='yw-map-last-visit', now=Date.now();
+    try{
+      const last=Number(localStorage.getItem(key));
+      if(now>=last&&now-last<1800000)return;
+      const res=await request('/visit','POST');
+      if(res.ok)localStorage.setItem(key,String(now));
+    }catch{} // Blocked storage, private browsing and offline visits are fine.
+  }
+  function report(text=''){
+    status.hidden=layer!=='visitors'||!text;
+    status.textContent=text;
+  }
+  function changeLayer(next){
+    layer=next;
+    const guest=layer==='visitors';
+    shell.dataset.layer=layer;
+    $('#map-info').hidden=!guest;
+    if(!guest)$('#map-info').open=false;
+    for(const b of tabs.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.layer===layer));
+    caption.textContent=guest?'I wonder where in the world you’re reading this from.':travelCaption;
+    highlight(-1);
+    active=-1;visible=[];
+    places=guest?visitors:travel;
+    pins.replaceChildren(...places.map(p=>p.button));
+    report(guest&&!previous?'Loading visitor locations…':guest&&!visitors.length?'Visitor locations will appear here as visits arrive.':'');
+    switchTo('world');
+    schedule();
+  }
+  const countries=typeof Intl.DisplayNames==='function'?new Intl.DisplayNames(['en'],{type:'region'}):null;
+  async function refresh(){
+    if(loading||layer!=='visitors'||document.hidden)return;
+    loading=true;
+    try{
+      const res=await request('/map');
+      if(!res.ok)throw Error();
+      const rows=await res.json();
+      if(!Array.isArray(rows)||rows.length>800)throw Error();
+      const signature=JSON.stringify(rows);
+      if(layer!=='visitors')return;
+      if(previous!==signature){
+        const old=new Map(visitors.map(p=>[p.key,p]));
+        const selected=visitors[active]?.key,focused=pins.contains(document.activeElement);
+        const next=rows.filter(r=>typeof r.city==='string'&&/^[A-Z]{2}$/.test(r.country)
+          &&Number.isFinite(r.lat)&&Number.isFinite(r.lon)&&Number.isInteger(r.level));
+        highlight(-1);
+        active=-1;visible=[];
+        places=visitors=next.map(({city,country,lat,lon,level},i)=>{
+          const key=JSON.stringify([country,city,lat,lon]),before=old.get(key);
+          const p=makePin([city,'',countries?.of(country)||country,lat,lon],i);
+          p.level=clamp(level,0,7);p.key=key;
+          if(previous&&(!before||before.level<p.level))p.button.classList.add('arrived');
+          return p;
+        });
+        previous=signature;
+        pins.replaceChildren(...places.map(p=>p.button));
+        const id=places.findIndex(p=>p.key===selected);
+        switchTo(region,id,focused?id:-1);
+      }
+      report(visitors.length?'':'Visitor locations will appear here as visits arrive.');
+    }catch{report(visitors.length?'Showing the last available map.':'Visitor locations are temporarily unavailable.')}
+    finally{loading=false}
+  }
+  function schedule(){
+    clearInterval(timer);
+    if(watching&&!document.hidden&&layer==='visitors'){
+      refresh();
+      timer=setInterval(refresh,60000);
+    }
+  }
+  if(endpoint){
+    $('#places-title').textContent='Around the world';
+    tabs.hidden=false;
+    for(const b of tabs.querySelectorAll('button'))b.onclick=()=>changeLayer(b.dataset.layer);
+    if(document.prerendering)document.addEventListener('prerenderingchange',record,{once:true});
+    else record();
+    document.addEventListener('visibilitychange',schedule);
+    new IntersectionObserver(([entry])=>{watching=entry.isIntersecting;schedule()}).observe(map);
+  }
   function overview(){
     const p=places[active];
     if(!p && region==='world'){
@@ -46,14 +138,14 @@ function initMap(){
     }
   }
   function highlight(id){
-    if(hover!==-1)places[hover].button.classList.remove('is-lit');
+    if(hover!==-1)places[hover]?.button.classList.remove('is-lit');
     const p=visible.find(c=>c.id===id);
     hover=p?p.id:-1;
     pins.classList.toggle('nearby',!!p);
     tip.hidden=!p;
     if(!p)return;
     p.button.classList.add('is-lit');
-    tip.textContent=p.name;
+    tip.textContent=layer==='visitors'?p.name+', '+p.country:p.name;
     const w=tip.offsetWidth,h=tip.offsetHeight;
     tip.style.left=clamp(p.x-w/2,2,width-w-2)+'px';
     tip.style.top=(p.y>h+13?p.y-h-10:p.y+10)+'px';
@@ -68,20 +160,37 @@ function initMap(){
       return show;
     });
     const minGap=world?clamp(width/145,3.75,6.2):clamp(width/100,4.2,7.4);
-    if(active<0)separate(visible,minGap);
+    const guest=layer==='visitors';
+    if(active<0&&!guest)separate(visible,minGap);
+    // The largest circles get first choice. Bound displacement in dense areas.
+    if(guest){
+      const placed=[];
+      for(const p of visible){
+        p.size=clamp(width/820,.70,1.12)*(4.6+1.4*p.level);
+        const x=p.x,y=p.y;
+        for(let i=0;i<15;i++){
+          if(!placed.some(q=>distance(q,p)<(q.size+p.size)/2+1))break;
+          const r=2.8*Math.sqrt(i+1);
+          p.x=clamp(x+r*Math.cos(i*2.4),6,width-6);
+          p.y=clamp(y+r*Math.sin(i*2.4),6,height-6);
+        }
+        placed.push(p);
+      }
+    }
     for(const p of visible){
-      const nearest=Math.min(...visible.filter(q=>q!==p).map(q=>distance(p,q)));
-      const diameter=Math.min(world?clamp(width*.008,4.4,7):clamp(width*.014,5.6,8.6),nearest*.70);
+      let nearest=Infinity;
+      for(const q of visible)if(q!==p)nearest=Math.min(nearest,distance(p,q));
+      const diameter=guest?p.size:Math.min(world?clamp(width*.008,4.4,7):clamp(width*.014,5.6,8.6),nearest*.70);
       const el=p.button;
       el.style.left=p.x+'px';el.style.top=p.y+'px';
       el.style.setProperty('--dot',diameter+'px');
       el.style.setProperty('--rim',Math.min(1.2,nearest*.122)+'px');
-      el.style.setProperty('--target',Math.min(24,nearest*.94)+'px');
+      el.style.setProperty('--target',Math.max(diameter,Math.min(24,nearest*.94))+'px');
       el.setAttribute('aria-pressed',String(active===p.id));
     }
     pins.hidden=false;
     highlight(active);
-    if(restoreFocus>=0&&!places[restoreFocus].button.hidden)
+    if(restoreFocus>=0&&places[restoreFocus]&&!places[restoreFocus].button.hidden)
       places[restoreFocus].button.focus({preventScroll:true});
   }
   function project(next){
