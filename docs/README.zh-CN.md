@@ -26,7 +26,7 @@
 | [基本信息](../content/site.json) | 姓名、搜索摘要、头像文件名与描述、简历文件名、页脚更新时间 |
 | [个人介绍](../content/profile.html) | 研究方向、教育经历、邮箱和社交链接。保留 `@@…@@` 标记 |
 | [头像](../images/profile/) · [简历](../pdf/) | 上传与基本信息里同名的文件。头像建议使用正方形 PNG |
-| [网站标志](../images/brand/mark.svg) | 导航栏和浏览器标签页共用这份 SVG |
+| [网站标志](../images/brand/mark.svg) | 更换导航栏 SVG 后，将同一标志等比居中导出为 192 × 192 像素的 [favicon.png](../images/brand/favicon.png)，用于浏览器标签页和搜索结果。构建时会自动生成 ICO 文件。 |
 | [论文](../content/publications.json) · [动态](../content/news.json) | 把最新条目放在前面，网页按文件顺序展示 |
 | [奖项与学术服务](../content/awards.json) · [博客](../content/posts.json) · [足迹](../content/places.json) | 替换为自己的记录，暂时没有内容的列表可以填 `[]` |
 
