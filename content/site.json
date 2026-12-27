@@ -1,6 +1,6 @@
 {
   "name": "Yufeng Wang",
-  "description": "Yufeng Wang is a master’s student at the University of Tokyo studying soft inflatables, human–robot interaction, and personal fabrication.",
+  "description": "I’m a master’s student in the Kawahara Lab at the University of Tokyo. I study human–computer interaction and digital fabrication, with a current focus on soft inflatables.",
   "portrait": "Yufeng.png",
   "portraitAlt": "Yufeng Wang at a marina",
   "cv": "Yufeng_CV.pdf",
@@ -28,6 +28,7 @@
     "topics": [
       "Soft inflatables",
       "Human–computer interaction",
+      "Digital fabrication",
       "Personal fabrication",
       "Human–robot interaction",
       "Soft robotics"
